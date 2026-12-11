@@ -7,7 +7,7 @@ import SectionIntro from "@/components/services/SectionIntro";
 import ProcessSteps from "@/components/services/ProcessSteps";
 import EngagementCards from "@/components/services/EngagementCards";
 import FaqAccordion from "@/components/services/FaqAccordion";
-import { ENGAGEMENTS, PROCESS_STEPS, SERVICE_FAQS, SERVICES } from "@/data/services";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Services — Sajjad Ahmad",
@@ -15,7 +15,14 @@ export const metadata: Metadata = {
     "WordPress builds, custom plugins and WooCommerce, migrations, security, Laravel APIs, debugging and speed optimization.",
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const [services, processSteps, engagements, faqs, projects] = await Promise.all([
+    getContent("services"),
+    getContent("processSteps"),
+    getContent("engagements"),
+    getContent("serviceFaqs"),
+    getContent("projects"),
+  ]);
   return (
     <>
       <PageHero
@@ -28,8 +35,8 @@ export default function ServicesPage() {
         band={["WordPress builds", "Plugins & WooCommerce", "Migrations", "Security & Laravel"]}
       />
       <ServiceStack>
-        {SERVICES.map((s, i) => (
-          <ServiceCard key={s.id} service={s} index={i} />
+        {services.map((s, i) => (
+          <ServiceCard key={s.id} service={s} index={i} projects={projects} />
         ))}
       </ServiceStack>
       <section className="pgs drk" aria-labelledby="prh">
@@ -41,7 +48,7 @@ export default function ServicesPage() {
           note="You always know what is happening, what is next and what it costs. Updates come in writing, so nothing depends on a call you missed."
           noteColor="rgba(242,242,238,.7)"
         />
-        <ProcessSteps steps={PROCESS_STEPS} />
+        <ProcessSteps steps={processSteps} />
       </section>
       <section className="pgs" aria-labelledby="enh">
         <SectionIntro
@@ -52,7 +59,7 @@ export default function ServicesPage() {
           note="Not sure which one? Book a short call and we will figure it out together."
           noteColor="var(--mute)"
         />
-        <EngagementCards items={ENGAGEMENTS} />
+        <EngagementCards items={engagements} />
       </section>
       <section className="pgs" aria-labelledby="fqh" style={{ paddingTop: 0 }}>
         <div className="pg2">
@@ -64,7 +71,7 @@ export default function ServicesPage() {
               <em>know.</em>
             </h2>
           </div>
-          <FaqAccordion items={SERVICE_FAQS} />
+          <FaqAccordion items={faqs} />
         </div>
       </section>
       <ContactCta />

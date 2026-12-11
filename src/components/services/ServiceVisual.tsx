@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- the services card CSS targets this exact <img> markup */
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
-import { PROJECTS, projectCover, projectIndex } from "@/data/projects";
+import { projectCover, projectIndex, type Project } from "@/data/projects";
 import type { Service } from "@/data/services";
 
 /** Caption + arrow shared by every visual variant. */
@@ -24,13 +24,13 @@ function Caption({ small, strong, em }: { small: string; strong: string; em: str
  * Right-hand side of a service card (`a.sxv`): the related case study (links to /work#slug),
  * otherwise a "Next step" picture card, otherwise a "Next step" icon card (both link to /contact).
  */
-export default function ServiceVisual({ service: s }: { service: Service }) {
-  if (s.related) {
-    const i = projectIndex(s.related);
-    const p = PROJECTS[i];
+export default function ServiceVisual({ service: s, projects }: { service: Service; projects: Project[] }) {
+  const i = s.related ? projectIndex(projects, s.related) : -1;
+  if (i >= 0) {
+    const p = projects[i];
     return (
       <Link className="sxv" href={`/work#${p.slug}`} aria-label={`See ${p.name} on the work page`}>
-        <img src={projectCover(p, i)} alt={`${p.name} website`} loading="lazy" decoding="async" />
+        <img src={projectCover(p)} alt={`${p.name} website`} loading="lazy" decoding="async" />
         <Caption small={`Case study${p.year ? ` · ${p.year}` : ""}`} strong={p.name} em={`${p.meta} · ${p.where}`} />
       </Link>
     );

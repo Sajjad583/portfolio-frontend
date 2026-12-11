@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PROJECTS, type WorkFilter } from "@/data/projects";
+import type { Project, WorkFilter } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
 import WorkFilters from "./WorkFilters";
 
@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger);
  * pressed state via aria-pressed, `.flt` on the grid when filtered, non-matching cards get `hidden`,
  * matching cards fade/slide in, then ScrollTrigger refreshes.
  */
-export default function WorkBrowser() {
+export default function WorkBrowser({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState<WorkFilter>("all");
   /** Bumped on every click so re-clicking the pressed filter replays the animation, like the original. */
   const [clicks, setClicks] = useState(0);
@@ -45,14 +45,14 @@ export default function WorkBrowser() {
 
   return (
     <>
-      <WorkFilters active={filter} onSelect={select} />
+      <WorkFilters projects={projects} active={filter} onSelect={select} />
       <div className={filter !== "all" ? "wkg flt" : "wkg"} ref={gridRef}>
-        {PROJECTS.map((p, i) => (
+        {projects.map((p, i) => (
           <ProjectCard
             key={p.slug}
             project={p}
             index={i}
-            total={PROJECTS.length}
+            total={projects.length}
             hidden={filter !== "all" && !p.cat.includes(filter)}
           />
         ))}

@@ -4,7 +4,7 @@ import { pad2, projectCover, type Project } from "@/data/projects";
 
 type ProjectCardProps = {
   project: Project;
-  /** Position in PROJECTS (sets the cover file and the "01 / 16" counter) */
+  /** Position in the list (sets the "01 / 16" counter and eager loading) */
   index: number;
   /** Total number of projects, for the counter */
   total: number;
@@ -24,7 +24,7 @@ export default function ProjectCard({ project: p, index, total, hidden = false }
         aria-label={`Visit the ${p.name} live site (opens in a new tab)`}
       >
         <img
-          src={projectCover(p, index)}
+          src={projectCover(p)}
           alt=""
           loading={index < 2 ? "eager" : "lazy"}
           decoding="async"

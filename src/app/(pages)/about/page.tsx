@@ -9,16 +9,22 @@ import CertificationGrid from "@/components/certifications/CertificationGrid";
 import ContactCta from "@/components/layout/ContactCta";
 import Icon from "@/components/ui/Icon";
 import PageHero from "@/components/ui/PageHero";
-import { ABOUT_STATS, AWARDS, PRINCIPLES, SKILLS } from "@/data/about";
-import { CERTIFICATIONS } from "@/data/certifications";
-import { EXPERIENCE } from "@/data/experience";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About — Sajjad Ahmad",
   description: "Sajjad Ahmad is a WordPress and Laravel developer in Islamabad building plugins, stores, migrations and APIs since 2022.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [stats, principles, skills, experience, awards, certifications] = await Promise.all([
+    getContent("aboutStats"),
+    getContent("principles"),
+    getContent("skills"),
+    getContent("experience"),
+    getContent("awards"),
+    getContent("certifications"),
+  ]);
   return (
     <>
       <PageHero
@@ -29,7 +35,7 @@ export default function AboutPage() {
         lead="I build WordPress and Laravel systems that stay up and stay secure, for teams around the world."
         band={["WordPress · WooCommerce", "Laravel & APIs", "Clients worldwide", "Islamabad · GMT+5"]}
       />
-      <AboutIntro stats={ABOUT_STATS} principles={PRINCIPLES} />
+      <AboutIntro stats={stats} principles={principles} />
 
       <section className="pgs drk" id="skills" aria-labelledby="skh">
         <SectionHead
@@ -39,7 +45,7 @@ export default function AboutPage() {
           text="The stack I use every week, grouped the way projects usually need it."
           textColor="rgba(242,242,238,.7)"
         />
-        <SkillsGrid items={SKILLS} />
+        <SkillsGrid items={skills} />
       </section>
 
       <section className="pgs" id="experience" aria-labelledby="exh">
@@ -49,7 +55,7 @@ export default function AboutPage() {
           title={<>Where I&apos;ve<br /><em>worked.</em></>}
           text="Roles since 2022, newest first. Client projects live on the work page."
         />
-        <Timeline items={EXPERIENCE} />
+        <Timeline items={experience} />
       </section>
 
       <section className="pgs" id="awards" aria-labelledby="awh">
@@ -59,7 +65,7 @@ export default function AboutPage() {
           title={<>Awards &amp;<br /><em>honours.</em></>}
           text="Recognition for academic merit and technical work, before and during my degree."
         />
-        <AwardsGrid items={AWARDS} />
+        <AwardsGrid items={awards} />
       </section>
 
       <section className="pgs" id="certifications" aria-labelledby="crh">
@@ -70,9 +76,9 @@ export default function AboutPage() {
           title="Certifications."
           text="Programs and courses from Amal Academy, the University of Leeds and the DigiSkills Training Program, plus an Oxford ELLT English result. Open any certificate, or check a DigiSkills ID at digiskills.pk/verify."
         />
-        <CertificationGrid items={CERTIFICATIONS.slice(0, 3)} />
+        <CertificationGrid items={certifications.slice(0, 3)} />
         <div className="wkmore crm" data-rv="">
-          <p>{`${CERTIFICATIONS.length} certificates in all, from DigiSkills, Amal Academy, the University of Leeds and Oxford ELLT.`}</p>
+          <p>{`${certifications.length} certificates in all, from DigiSkills, Amal Academy, the University of Leeds and Oxford ELLT.`}</p>
           <Link className="btn p" href="/certifications">
             See all certifications <Icon name="ur" />
           </Link>

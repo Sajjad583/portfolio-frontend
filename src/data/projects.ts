@@ -25,6 +25,8 @@ export type Project = {
   tags: string[];
   /** Cover image extension (default "jpeg") */
   img?: string;
+  /** Explicit cover image URL/path (e.g. set in the admin for a new project); overrides the numbered /images file */
+  cover?: string;
 };
 
 export const PROJECTS: Project[] = [
@@ -225,15 +227,20 @@ export const PROJECTS: Project[] = [
 /** Two-digit number used in cover names and counters: 0 → "01". */
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 
-/** Cover image path for the project at `index` in PROJECTS, e.g. /images/05-jet-the-agency.jpeg */
-export const projectCover = (p: Project, index: number) => `/images/${pad2(index + 1)}-${p.slug}.${p.img ?? "jpeg"}`;
-
-/** Index of a project in PROJECTS by slug (throws if missing, so a typo fails the build). */
-export const projectIndex = (slug: string) => {
-  const i = PROJECTS.findIndex((p) => p.slug === slug);
-  if (i < 0) throw new Error(`Unknown project: ${slug}`);
-  return i;
+/**
+ * Cover image path, e.g. /images/05-jet-the-agency.jpeg. An explicit `cover` wins; otherwise the number comes from the
+ * project's position in the static PROJECTS list (by slug), so reordered API content keeps the right covers. A project
+ * that is not in the static list and has no cover gets the first project's cover, never a broken image.
+ */
+export const projectCover = (p: Project): string => {
+  if (p.cover) return p.cover;
+  const i = PROJECTS.findIndex((q) => q.slug === p.slug);
+  if (i < 0) return projectCover(PROJECTS[0]);
+  return `/images/${pad2(i + 1)}-${p.slug}.${p.img ?? PROJECTS[i].img ?? "jpeg"}`;
 };
+
+/** Index of a project in `projects` by slug, or -1 when it is missing. */
+export const projectIndex = (projects: Project[], slug: string) => projects.findIndex((p) => p.slug === slug);
 
 export type WorkFilter = "all" | ProjectCategory;
 
@@ -245,6 +252,6 @@ export const WORK_FILTERS: { id: WorkFilter; label: string }[] = [
   { id: "migrations", label: "Migrations" },
 ];
 
-/** Number of projects a filter shows. */
-export const filterCount = (f: WorkFilter) =>
-  f === "all" ? PROJECTS.length : PROJECTS.filter((p) => p.cat.includes(f)).length;
+/** Number of projects in `projects` a filter shows. */
+export const filterCount = (projects: Project[], f: WorkFilter) =>
+  f === "all" ? projects.length : projects.filter((p) => p.cat.includes(f)).length;

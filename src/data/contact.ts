@@ -59,8 +59,11 @@ export const BOOKING = {
   to: "sajjadahmadwaseer@gmail.com",
   /** WhatsApp number for the follow-up link. */
   wa: "923435252754",
-  /** POST endpoint for requests. Empty: no network call, the email app is used instead (same as the static site). */
-  endpoint: "",
+  /**
+   * POST endpoint for requests, built from NEXT_PUBLIC_API_URL (inlined at build). Empty: no network call, the email
+   * app is used instead (same as the static site). A failed POST (400, 429, network error…) also falls back to email.
+   */
+  endpoint: process.env.NEXT_PUBLIC_API_URL ? process.env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "") + "/api/contact" : "",
   /** Islamabad, UTC+5, no daylight saving. */
   tzOffset: 5,
   /** Working window in Islamabad time (hours). */

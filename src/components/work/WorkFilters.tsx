@@ -1,6 +1,8 @@
-import { filterCount, WORK_FILTERS, type WorkFilter } from "@/data/projects";
+import { filterCount, WORK_FILTERS, type Project, type WorkFilter } from "@/data/projects";
 
 type WorkFiltersProps = {
+  /** Projects shown in the grid (the counts are computed from them) */
+  projects: Project[];
   /** Currently pressed filter */
   active: WorkFilter;
   /** Called on every click, also when the pressed button is clicked again */
@@ -8,7 +10,7 @@ type WorkFiltersProps = {
 };
 
 /** Filter bar above the work grid (`.wkbar`). */
-export default function WorkFilters({ active, onSelect }: WorkFiltersProps) {
+export default function WorkFilters({ projects, active, onSelect }: WorkFiltersProps) {
   return (
     <div className="wkbar" data-rv>
       <div>
@@ -22,7 +24,7 @@ export default function WorkFilters({ active, onSelect }: WorkFiltersProps) {
               aria-pressed={active === f.id ? "true" : "false"}
               onClick={() => onSelect(f.id)}
             >
-              {f.label} <sup>{filterCount(f.id)}</sup>
+              {f.label} <sup>{filterCount(projects, f.id)}</sup>
             </button>
           ))}
         </div>

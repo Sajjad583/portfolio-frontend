@@ -35,3 +35,15 @@ src/
 
 Icons: `lucide-react` for line icons and `react-icons` for brand logos.
 Animation: `gsap` (with ScrollTrigger) and `lenis` for smooth scrolling. Map: `leaflet`.
+
+## Environment
+
+All variables are optional; see `.env.example` (copy it to `.env.local`). Without them the site builds and renders
+from the static data in `src/data`, and the contact form opens the visitor's email app.
+
+- `API_URL`: server-side base URL of the Node API. Work, services, about and certifications load their content from
+  `GET {API_URL}/api/content/:collection` (`src/lib/content.ts`, cached with `"use cache"`, tag `content:<collection>`),
+  falling back to `src/data` if the API is unset, unreachable or returns no items.
+- `NEXT_PUBLIC_API_URL`: base URL the contact form POSTs to (`/api/contact`); inlined at build time.
+- `REVALIDATE_SECRET`: shared with the backend, which calls `POST /api/revalidate` (header `x-revalidate-secret`,
+  body `{ "tag": "content:<collection>" }`) after an admin edit so the next visit shows fresh content.

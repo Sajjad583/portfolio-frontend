@@ -4,13 +4,15 @@ import PageHero from "@/components/ui/PageHero";
 import Icon from "@/components/ui/Icon";
 import ContactCta from "@/components/layout/ContactCta";
 import WorkBrowser from "@/components/work/WorkBrowser";
+import { getContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Work — Sajjad Ahmad",
   description: "Selected WordPress, WooCommerce and Laravel work by Sajjad Ahmad: plugins, migrations and client websites.",
 };
 
-export default function WorkPage() {
+export default async function WorkPage() {
+  const projects = await getContent("projects");
   return (
     <>
       <PageHero
@@ -23,7 +25,7 @@ export default function WorkPage() {
         band={["WooCommerce plugins", "Platform migration", "Client websites", "2022 — 2025"]}
       />
       <section className="pgs drk" aria-label="Projects">
-        <WorkBrowser />
+        <WorkBrowser projects={projects} />
         <div className="wkmore" data-rv>
           <p>
             Sixteen live projects, mostly WordPress and WooCommerce, with Shopify and Laravel along the way. Ask if you
