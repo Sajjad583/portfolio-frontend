@@ -23,7 +23,7 @@
  *   getLenis(): Lenis | null                current Lenis instance (null with reduced motion / before mount);
  *                                           also assigned to window.lenis while it exists.
  *   useLenis(): Lenis | null                same, as a React hook that updates when Lenis is created.
- *   onLoaderDone(cb): () => void            runs cb when the home <Loader/> starts its exit (when "ldg" leaves
+ *   onLoaderDone(cb): () => void            runs cb when the page <Loader/> starts its exit (when "ldg" leaves
  *                                           <html>), or immediately if no loader is pending (other routes,
  *                                           client-side navigation back to "/"). Returns an unsubscribe.
  *   isLoaderDone(): boolean

@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { claimLoader, markLoaderDone } from "@/components/runtime/loader-state";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { markLoaderDone, startLoader } from "@/components/runtime/loader-state";
 
 const MIN = 1400; /* never faster than this (ms) */
-const MAXW = 6000; /* give up waiting for assets after this (ms) */
+const MAXW = 20000; /* safety net: never hang longer than this on a broken network (ms) */
 
 /**
- * Full-screen loader (#ldr) of the home page: percentage, ring, bar, then the shutter exit.
- * Adds class "ldg" to <html> while loading. Only shown on a full page load of its route; on client-side
- * navigation it renders nothing and the loader counts as done (see onLoaderDone in @/components/runtime).
+ * Full-screen loader (#ldr): percentage, ring, bar, then the shutter exit. Shown on every page: the root
+ * layout remounts it (keyed by pathname) on each navigation. It forces every <img> on the page to load
+ * (lazy ones included) and only closes once all of them are downloaded and decoded, plus the fonts.
+ * Adds class "ldg" to <html> while loading.
  */
 export default function Loader() {
-  const [show] = useState(claimLoader);
   const [out, setOut] = useState(false);
   const [gone, setGone] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -20,11 +20,12 @@ export default function Loader() {
   const ring = useRef<SVGCircleElement>(null);
   const bar = useRef<HTMLElement>(null);
 
+  /* register before other layout effects (SiteRuntime) ask onLoaderDone(); layout effects run in tree order */
+  useLayoutEffect(() => {
+    startLoader();
+  }, []);
+
   useEffect(() => {
-    if (!show) {
-      markLoaderDone();
-      return;
-    }
     const R = document.documentElement;
     const L = root.current;
     const V = value.current;
@@ -47,24 +48,37 @@ export default function Loader() {
     let lt = t0;
     const unbind: (() => void)[] = [];
 
+    /* Every image on the page, plus images only used from CSS (e.g. the portrait mask). */
+    const CSS_IMAGES = ["/images/sajjad-portrait.png"];
+    const ready = (img: HTMLImageElement) =>
+      (img.complete ? Promise.resolve() : new Promise<void>((res) => {
+        const f = () => {
+          img.removeEventListener("load", f);
+          img.removeEventListener("error", f);
+          res();
+        };
+        img.addEventListener("load", f);
+        img.addEventListener("error", f);
+        unbind.push(f);
+      }))
+        .then(() => (img.naturalWidth ? img.decode() : undefined))
+        .catch(() => undefined)
+        .then(() => {
+          if (alive) loaded++;
+        });
     const track = () => {
-      imgs = [...document.images].filter((i) => i.loading !== "lazy");
-      imgs.forEach((i) => {
-        if (i.complete) loaded++;
-        else {
-          const f = () => {
-            loaded++;
-            i.removeEventListener("load", f);
-            i.removeEventListener("error", f);
-          };
-          i.addEventListener("load", f);
-          i.addEventListener("error", f);
-          unbind.push(() => {
-            i.removeEventListener("load", f);
-            i.removeEventListener("error", f);
-          });
-        }
+      const page = [...document.images].filter((i) => i.getAttribute("src"));
+      /* lazy images would wait for scrolling: load them now so nothing appears after the loader */
+      page.forEach((i) => {
+        if (i.loading === "lazy") i.loading = "eager";
       });
+      const extra = CSS_IMAGES.map((src) => {
+        const i = new Image();
+        i.src = src;
+        return i;
+      });
+      imgs = [...page, ...extra];
+      imgs.forEach(ready);
     };
     const onDom = () => {
       domOk = true;
@@ -79,17 +93,19 @@ export default function Loader() {
     const real = () => {
       if (!domOk) return 8;
       const ip = imgs.length ? Math.min(1, loaded / imgs.length) : 1;
+      if (ip < 1 || !fontsOk) return Math.min(99, 10 + (fontsOk ? 10 : 0) + ip * 80);
       return 10 + (fontsOk ? 10 : 0) + ip * 80;
     };
     const tick = (now: number) => {
       if (!alive) return;
-      const dt = Math.min(0.25, (now - lt) / 1000);
+      const dt = Math.max(0, Math.min(0.25, (now - lt) / 1000));
       lt = now;
       let target = real();
       if (now - t0 > MAXW) target = 100;
+      if (now < lt) lt = now;
       const cap = Math.min(100, ((now - t0) / MIN) * 100);
       shown += Math.max(dt * 22, (Math.min(target, cap) - shown) * (1 - Math.pow(0.002, dt)));
-      shown = Math.min(shown, target, cap);
+      shown = Math.max(0, Math.min(shown, target, cap));
       const n = Math.floor(shown);
       V.textContent = n + "%";
       C.setAttribute("stroke-dasharray", n + " 100");
@@ -117,9 +133,9 @@ export default function Loader() {
       unbind.forEach((fn) => fn());
       R.classList.remove("ldg");
     };
-  }, [show]);
+  }, []);
 
-  if (!show || gone) return null;
+  if (gone) return null;
 
   return (
     <div

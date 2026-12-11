@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Loader from "@/components/layout/Loader";
 import ContactCta from "@/components/layout/ContactCta";
 import HomeHero from "@/components/home/HomeHero";
 import SkillsMarquee from "@/components/home/SkillsMarquee";
@@ -20,7 +19,6 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      <Loader />
       <HomeHero />
       <SkillsMarquee skills={HOME_SKILLS} />
       <StatsBand stats={HOME_STATS} />

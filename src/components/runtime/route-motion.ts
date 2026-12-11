@@ -1,4 +1,5 @@
 import { ensureGsap, prefersReducedMotion } from "./gsap";
+import { onLoaderDone } from "./loader-state";
 
 /**
  * Per-page setup shared by every route (ported from site.js + pages.js):
@@ -90,11 +91,13 @@ export function setupRouteMotion({ sectionReveals = true }: { sectionReveals?: b
     }
     /* page title intro */
     if (pn) {
-      gsap
-        .timeline({ defaults: { ease: "expo.out" } })
+      const tl = gsap
+        .timeline({ paused: true, defaults: { ease: "expo.out" } })
         .from(".phn .phc2", { yPercent: 115, duration: 1.3, stagger: 0.045 })
         .from(".phs>*", { y: 24, autoAlpha: 0, duration: 1, stagger: 0.08, ease: "power3.out" }, "-=1.05")
         .from(".phb li", { y: 18, autoAlpha: 0, duration: 0.8, stagger: 0.06, ease: "power3.out" }, "-=.8");
+      /* play when the page loader opens, so the intro is not hidden behind it */
+      undo.push(onLoaderDone(() => tl.play()));
     }
     /* scroll reveals */
     gsap.utils.toArray<HTMLElement>("[data-rv]").forEach((el) =>

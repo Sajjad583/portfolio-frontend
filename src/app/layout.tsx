@@ -4,6 +4,7 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import SiteMenu from "@/components/layout/SiteMenu";
 import SiteFooter from "@/components/layout/SiteFooter";
 import ScrollBar from "@/components/layout/ScrollBar";
+import RouteLoader from "@/components/layout/RouteLoader";
 import SiteRuntime from "@/components/runtime/SiteRuntime";
 import "./globals.css";
 
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={fontVariables}>
       <body>
+        <RouteLoader />
         <SiteHeader />
         <SiteMenu />
         <main>{children}</main>
