@@ -1,0 +1,3 @@
+/* Global styles, ported from the static site (fonts point at next/font variables).
+   pages.css is loaded by app/(pages)/layout.tsx, resume.css by the résumé page. */
+@import "../styles/site.css";
