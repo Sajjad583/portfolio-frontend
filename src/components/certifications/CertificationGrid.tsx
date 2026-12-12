@@ -1,9 +1,11 @@
 import { Fragment } from "react";
 import Icon from "@/components/ui/Icon";
-import { DIGISKILLS_VERIFY_URL, type Certification } from "@/data/certifications";
+import type { Certification } from "@/data/certifications";
 
 type CertificationGridProps = {
   items: Certification[];
+  /** DigiSkills verification page, linked from every certificate that has a PDF */
+  verifyUrl: string;
 };
 
 /** Lines joined with <br>, like the original markup. */
@@ -17,7 +19,7 @@ function Lines({ lines }: { lines: string[] }) {
 }
 
 /** Certificate cards (=== certGrid() in the static build). Numbered 01, 02, ... in list order. */
-export default function CertificationGrid({ items }: CertificationGridProps) {
+export default function CertificationGrid({ items, verifyUrl }: CertificationGridProps) {
   return (
     <div className="eng crt" data-rvs="">
       {items.map((c, i) => (
@@ -35,7 +37,7 @@ export default function CertificationGrid({ items }: CertificationGridProps) {
                 <a href={`/certificates/${c.pdf}`} target="_blank" rel="noopener">
                   View certificate <Icon name="ur" />
                 </a>
-                <a href={DIGISKILLS_VERIFY_URL} target="_blank" rel="noopener">
+                <a href={verifyUrl} target="_blank" rel="noopener">
                   Verify <Icon name="ur" />
                 </a>
               </div>

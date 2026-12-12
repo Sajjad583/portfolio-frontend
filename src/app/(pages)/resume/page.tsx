@@ -4,14 +4,15 @@ import ContactCta from "@/components/layout/ContactCta";
 import ResumeDocument from "@/components/resume/ResumeDocument";
 import ResumeDownloadBar from "@/components/resume/ResumeDownloadBar";
 import PageHero from "@/components/ui/PageHero";
-import { RESUME_HERO } from "@/data/resume";
+import { getSetting } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Résumé — Sajjad Ahmad",
   description: "The résumé of Sajjad Ahmad, WordPress and Laravel developer in Islamabad. Read it online or download the PDF.",
 };
 
-export default function ResumePage() {
+export default async function ResumePage() {
+  const { resume: RESUME_HERO } = await getSetting("heroes");
   return (
     <>
       <PageHero {...RESUME_HERO} />

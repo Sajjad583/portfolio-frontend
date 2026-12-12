@@ -6,7 +6,7 @@ import "leaflet/dist/leaflet.css";
 import { MAP_CENTER } from "@/data/navigation";
 
 /** Footer Leaflet map of Islamabad (#ftmap), loaded when it comes within 600px of the viewport. */
-export default function FooterMap() {
+export default function FooterMap({ place }: { place: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export default function FooterMap() {
       }).addTo(map);
       label = document.createElement("span");
       label.className = "ftml";
-      label.textContent = "Islamabad, PK";
+      label.textContent = place;
       m.append(label);
       const current = map;
       ro = new ResizeObserver(() => current.invalidateSize());
@@ -68,7 +68,7 @@ export default function FooterMap() {
       map?.remove();
       label?.remove();
     };
-  }, []);
+  }, [place]);
 
   return <div ref={ref} className="ftmap" id="ftmap" role="img" aria-label="Map of Islamabad, Pakistan" data-lenis-prevent=""></div>;
 }

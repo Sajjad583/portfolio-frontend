@@ -1,4 +1,5 @@
 import Icon from "@/components/ui/Icon";
+import type { BookingHours } from "@/data/contact";
 import { dayOpen, fmtDay, fmtLocal, fmtMonth, key, lastDayOf, parseKey, pktTime, slotsFor, type YMD } from "./time";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -19,11 +20,13 @@ type CalendarStepProps = {
   onNext: () => void;
   onPickDay: (k: string) => void;
   onPickTime: (iso: string) => void;
+  /** Booking window and time zone (from the "contact" setting). */
+  hours: BookingHours;
 };
 
 /** Step 2: month calendar (Mon-first) and the open times of the picked day. */
 export default function CalendarStep(props: CalendarStepProps) {
-  const { hidden, today, view, calDur, dur, date, time, userTZ, onPrev, onNext, onPickDay, onPickTime } = props;
+  const { hidden, today, view, calDur, dur, date, time, userTZ, onPrev, onNext, onPickDay, onPickTime, hours } = props;
   const { y: vy, m: vm } = view;
 
   let days: React.ReactNode = null;
@@ -47,7 +50,7 @@ export default function CalendarStep(props: CalendarStepProps) {
               type="button"
               data-k={k}
               aria-label={fmtDay.format(new Date(Date.UTC(vy, vm, d, 12)))}
-              disabled={!dayOpen(vy, vm, d, calDur, today)}
+              disabled={!dayOpen(vy, vm, d, calDur, today, hours)}
               className={isToday ? "td" : undefined}
               aria-pressed={String(date === k) as "true" | "false"}
               onClick={() => onPickDay(k)}
@@ -59,7 +62,7 @@ export default function CalendarStep(props: CalendarStepProps) {
       </>
     );
     prevDisabled = vy === today.y && vm === today.m;
-    const lv = lastDayOf(today);
+    const lv = lastDayOf(today, hours);
     nextDisabled = vy > lv.getUTCFullYear() || (vy === lv.getUTCFullYear() && vm >= lv.getUTCMonth());
   }
 
@@ -70,7 +73,7 @@ export default function CalendarStep(props: CalendarStepProps) {
   } else {
     const { y, m, d } = parseKey(date);
     slotTitle = fmtDay.format(new Date(Date.UTC(y, m, d, 12)));
-    const list = slotsFor(y, m, d, dur);
+    const list = slotsFor(y, m, d, dur, hours);
     slots = !list.length ? (
       <div className="slx">No open times left on this day. Try another one.</div>
     ) : (
@@ -84,7 +87,7 @@ export default function CalendarStep(props: CalendarStepProps) {
             onClick={() => onPickTime(iso)}
           >
             {fmtLocal.format(t)}
-            <small>{pktTime(t)} PKT</small>
+            <small>{pktTime(t, hours)} PKT</small>
           </button>
         );
       })

@@ -39,7 +39,7 @@ export default function ServiceVisual({ service: s, projects }: { service: Servi
   if (s.image) {
     return (
       <Link className="sxv" href="/contact" aria-label={s.cta.title}>
-        <img src={`/images/${s.image[0]}`} alt={s.image[1]} loading="lazy" decoding="async" />
+        <img src={s.image[0]} alt={s.image[1]} loading="lazy" decoding="async" />
         <Caption small="Next step" strong={s.cta.title} em={s.cta.note} />
       </Link>
     );

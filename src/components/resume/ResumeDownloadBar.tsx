@@ -1,10 +1,10 @@
 import Icon from "@/components/ui/Icon";
-import { RESUME_FILE } from "@/data/resume";
-import { SITE } from "@/data/site";
+import { getSetting } from "@/lib/content";
 import BrandMark from "./BrandMark";
 
 /** Dark bar above the résumé sheet: file name, size note and the Download PDF button. */
-export default function ResumeDownloadBar() {
+export default async function ResumeDownloadBar() {
+  const [{ file: RESUME_FILE }, { resumePdf }] = await Promise.all([getSetting("resume"), getSetting("site")]);
   return (
     <div className="rsdk">
       <div className="rsdkl">
@@ -20,7 +20,7 @@ export default function ResumeDownloadBar() {
         <span>{RESUME_FILE.cue}</span>
         <i></i>
       </p>
-      <a className="btn p" href={SITE.resumePdf} download>
+      <a className="btn p" href={resumePdf} download>
         Download PDF <Icon name="dl" size={18} />
       </a>
     </div>

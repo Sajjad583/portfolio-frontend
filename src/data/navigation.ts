@@ -1,5 +1,5 @@
 /* Menu, social and footer link data for the shared shell (header, menu, footer). */
-import { SITE } from "@/data/site";
+import type { SiteInfo } from "@/data/site";
 
 export type ShellLink = {
   label: string;
@@ -10,12 +10,7 @@ export type ShellLink = {
 
 export type SocialLink = ShellLink & { icon: "mail" | "whatsapp" | "linkedin" };
 
-/** Header ".soc" icons (also shown in the menu top bar ".mns"). */
-export const SOCIAL: SocialLink[] = [
-  { label: "Email", href: `mailto:${SITE.email}`, icon: "mail" },
-  { label: "WhatsApp", href: SITE.whatsapp, icon: "whatsapp", newTab: true },
-  { label: "LinkedIn", href: SITE.linkedin, icon: "linkedin", newTab: true },
-];
+/* Header ".soc" icons (also shown in the menu top bar ".mns") come from the "socialLinks" collection. */
 
 export type MenuLink = ShellLink & {
   /** "All projects" style link (class "mka" with an arrow). */
@@ -33,8 +28,9 @@ export type MenuRow = {
   groups?: MenuLink[][];
 };
 
-export const MENU_ROWS: MenuRow[] = [
-  { label: "Home", href: "/", side: "L", caption: [SITE.role, SITE.city] },
+/** Menu rows: page structure is fixed here; the Home caption and contact links come from the site settings. */
+export const menuRows = (site: SiteInfo): MenuRow[] => [
+  { label: "Home", href: "/", side: "L", caption: [site.role, site.city] },
   {
     label: "Work",
     href: "/work",
@@ -86,7 +82,7 @@ export const MENU_ROWS: MenuRow[] = [
     groups: [
       [
         { label: "View résumé", href: "/resume" },
-        { label: "LinkedIn profile", href: SITE.linkedin, newTab: true },
+        { label: "LinkedIn profile", href: site.linkedin, newTab: true },
       ],
     ],
   },
@@ -96,10 +92,10 @@ export const MENU_ROWS: MenuRow[] = [
     side: "R",
     groups: [
       [
-        { label: "Email", href: `mailto:${SITE.email}` },
-        { label: "WhatsApp", href: SITE.whatsapp, newTab: true },
-        { label: "LinkedIn", href: SITE.linkedin, newTab: true },
-        { label: SITE.phone, href: `tel:${SITE.phone.replace(/\s+/g, "")}` },
+        { label: "Email", href: `mailto:${site.email}` },
+        { label: "WhatsApp", href: site.whatsapp, newTab: true },
+        { label: "LinkedIn", href: site.linkedin, newTab: true },
+        { label: site.phone, href: `tel:${site.phone.replace(/\s+/g, "")}` },
       ],
     ],
   },
@@ -118,10 +114,10 @@ export const FOOTER_NAV: ShellLink[] = [
 ];
 
 /** Footer "Connect" column (same tab, as in the original). */
-export const FOOTER_CONNECT: ShellLink[] = [
-  { label: "Email", href: `mailto:${SITE.email}` },
-  { label: "WhatsApp", href: SITE.whatsapp },
-  { label: "LinkedIn", href: SITE.linkedin },
+export const footerConnect = (site: SiteInfo): ShellLink[] => [
+  { label: "Email", href: `mailto:${site.email}` },
+  { label: "WhatsApp", href: site.whatsapp },
+  { label: "LinkedIn", href: site.linkedin },
 ];
 
 /** Islamabad map centre used by the footer map. */

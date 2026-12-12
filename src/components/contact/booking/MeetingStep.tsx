@@ -1,4 +1,4 @@
-import { MEETING_FORMATS, MEETING_TYPES, type MeetingType } from "@/data/contact";
+import type { MeetingType } from "@/data/contact";
 
 type MeetingStepProps = {
   hidden: boolean;
@@ -6,15 +6,17 @@ type MeetingStepProps = {
   format: string;
   onType: (t: MeetingType) => void;
   onFormat: (f: string) => void;
+  meetingTypes: MeetingType[];
+  meetingFormats: string[];
 };
 
 /** Step 1: meeting type and format. */
-export default function MeetingStep({ hidden, type, format, onType, onFormat }: MeetingStepProps) {
+export default function MeetingStep({ hidden, type, format, onType, onFormat, meetingTypes, meetingFormats }: MeetingStepProps) {
   return (
     <div className="bkp" data-step="1" hidden={hidden}>
       <p className="bkq">What would you like to talk about?</p>
       <div className="mt" role="radiogroup" aria-label="Meeting type">
-        {MEETING_TYPES.map((t) => (
+        {meetingTypes.map((t) => (
           <label className="opt" key={t.name}>
             <input
               type="radio"
@@ -35,7 +37,7 @@ export default function MeetingStep({ hidden, type, format, onType, onFormat }: 
       <div className="bkrow">
         <p className="bkq">Where should we meet?</p>
         <div className="opts" role="radiogroup" aria-label="Meeting format">
-          {MEETING_FORMATS.map((f) => (
+          {meetingFormats.map((f) => (
             <label className="chip" key={f}>
               <input type="radio" name="mfmt" value={f} checked={format === f} onChange={() => onFormat(f)} />
               <span>{f}</span>

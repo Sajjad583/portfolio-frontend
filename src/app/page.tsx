@@ -6,9 +6,7 @@ import StatsBand from "@/components/home/StatsBand";
 import ProjectsGallery from "@/components/home/ProjectsGallery";
 import HomeServices from "@/components/home/HomeServices";
 import HomeMotion from "@/components/home/HomeMotion";
-import { HOME_SERVICES, HOME_STATS } from "@/data/home";
-import { HOME_PROJECTS, HOME_PROJECTS_END } from "@/data/home-projects";
-import { HOME_SKILLS } from "@/data/home-skills";
+import { getContent, getSetting } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Sajjad Ahmad — WordPress & Laravel",
@@ -16,14 +14,22 @@ export const metadata: Metadata = {
     "Portfolio of Sajjad Ahmad, WordPress and Laravel developer in Islamabad: case studies, services, experience and résumé.",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [skills, stats, projects, services, home] = await Promise.all([
+    getContent("homeSkills"),
+    getContent("homeStats"),
+    getContent("homeProjects"),
+    getContent("homeServices"),
+    getSetting("home"),
+  ]);
+
   return (
     <>
       <HomeHero />
-      <SkillsMarquee skills={HOME_SKILLS} />
-      <StatsBand stats={HOME_STATS} />
-      <ProjectsGallery projects={HOME_PROJECTS} end={HOME_PROJECTS_END} />
-      <HomeServices services={HOME_SERVICES} />
+      <SkillsMarquee skills={skills} />
+      <StatsBand stats={stats} />
+      <ProjectsGallery projects={projects} end={home.projectsEnd} />
+      <HomeServices services={services} />
       <ContactCta />
       <HomeMotion />
     </>

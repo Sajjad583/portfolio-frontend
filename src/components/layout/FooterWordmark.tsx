@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { SITE } from "@/data/site";
 import { ensureGsap, prefersReducedMotion } from "@/components/runtime/gsap";
 
-const WORDS = SITE.name.split(" ");
-
-/** Giant "Sajjad Ahmad" at the bottom of the footer (.fwm): fitted to the width, letters rise on scroll. */
-export default function FooterWordmark() {
+/** Giant site name (e.g. "Sajjad Ahmad") at the bottom of the footer (.fwm): fitted to the width, letters rise on scroll. */
+export default function FooterWordmark({ name }: { name: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const words = name.split(" ");
 
   useEffect(() => {
     const w = ref.current;
@@ -65,11 +63,11 @@ export default function FooterWordmark() {
       unbind.forEach((fn) => fn());
       revert();
     };
-  }, []);
+  }, [name]);
 
   return (
     <div ref={ref} className="fwm" aria-hidden="true">
-      {WORDS.map((word) => (
+      {words.map((word) => (
         <span key={word} className="fww">
           {[...word].map((ch, k) => (
             <span key={k} className="fwc">

@@ -1,21 +1,20 @@
 /* Date helpers for the booking scheduler (ported 1:1 from assets/pages.js).
    All availability is computed in Islamabad time (UTC+5, no DST); labels use the visitor's locale and time zone. */
-import { BOOKING } from "@/data/contact";
-
-const { tzOffset: TZ, open: OPEN, close: CLOSE, aheadDays: AHEAD, leadHours: LEAD_H } = BOOKING;
+import type { BookingHours } from "@/data/contact";
 
 export type YMD = { y: number; m: number; d: number };
 
 export const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Today's date in Islamabad. */
-export const pktNow = (): YMD => {
+export const pktNow = ({ tzOffset: TZ }: BookingHours): YMD => {
   const d = new Date(Date.now() + TZ * 36e5);
   return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() };
 };
 
 /** The UTC instant of an Islamabad wall-clock time. */
-export const utcOf = (y: number, m: number, d: number, h: number, mi: number) => new Date(Date.UTC(y, m, d, h - TZ, mi));
+export const utcOf = (y: number, m: number, d: number, h: number, mi: number, { tzOffset: TZ }: BookingHours) =>
+  new Date(Date.UTC(y, m, d, h - TZ, mi));
 
 /** "YYYY-MM-DD" key of a day (month is 0-based). */
 export const key = (y: number, m: number, d: number) => y + "-" + pad(m + 1) + "-" + pad(d);
@@ -26,30 +25,31 @@ export const parseKey = (k: string): YMD => {
 };
 
 /** Last bookable day (UTC midnight). */
-export const lastDayOf = (today: YMD) => new Date(Date.UTC(today.y, today.m, today.d + AHEAD));
+export const lastDayOf = (today: YMD, { aheadDays: AHEAD }: BookingHours) => new Date(Date.UTC(today.y, today.m, today.d + AHEAD));
 
-/** Start times on a day for a meeting of `dur` minutes, every 30 minutes, at least LEAD_H hours from now. */
-export const slotsFor = (y: number, m: number, d: number, dur: number): Date[] => {
+/** Start times on a day for a meeting of `dur` minutes, every 30 minutes, at least `leadHours` hours from now. */
+export const slotsFor = (y: number, m: number, d: number, dur: number, hours: BookingHours): Date[] => {
+  const { open: OPEN, close: CLOSE, leadHours: LEAD_H } = hours;
   const out: Date[] = [];
   const now = Date.now() + LEAD_H * 36e5;
   for (let mins = OPEN * 60; mins + dur <= CLOSE * 60; mins += 30) {
-    const t = utcOf(y, m, d, Math.floor(mins / 60), mins % 60);
+    const t = utcOf(y, m, d, Math.floor(mins / 60), mins % 60, hours);
     if (t.getTime() > now) out.push(t);
   }
   return out;
 };
 
 /** A weekday inside the booking window that still has at least one free slot. */
-export const dayOpen = (y: number, m: number, d: number, dur: number, today: YMD): boolean => {
+export const dayOpen = (y: number, m: number, d: number, dur: number, today: YMD, hours: BookingHours): boolean => {
   const wd = new Date(Date.UTC(y, m, d)).getUTCDay();
   if (wd === 0 || wd === 6) return false;
   const t = Date.UTC(y, m, d);
-  if (t < Date.UTC(today.y, today.m, today.d) || t > lastDayOf(today).getTime()) return false;
-  return slotsFor(y, m, d, dur).length > 0;
+  if (t < Date.UTC(today.y, today.m, today.d) || t > lastDayOf(today, hours).getTime()) return false;
+  return slotsFor(y, m, d, dur, hours).length > 0;
 };
 
 /** "HH:MM" in Islamabad time. */
-export const pktTime = (t: Date) => {
+export const pktTime = (t: Date, { tzOffset: TZ }: BookingHours) => {
   const pk = new Date(t.getTime() + TZ * 36e5);
   return pad(pk.getUTCHours()) + ":" + pad(pk.getUTCMinutes());
 };

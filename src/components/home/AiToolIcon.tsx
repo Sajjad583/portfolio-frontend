@@ -28,10 +28,10 @@ const BRANDS: Partial<Record<AiToolId, IconType>> = {
 /* The static page drew every glyph with fill-rule="evenodd"; it is inherited, so set it on the <svg>. */
 const EVENODD: CSSProperties = { fillRule: "evenodd" };
 
-/** Brand glyph of an AI tool. Size comes from the `.hxai li svg` CSS. */
-export default function AiToolIcon({ id }: { id: AiToolId }) {
+/** Brand glyph of an AI tool. Size comes from the `.hxai li svg` CSS. An id without a glyph here renders nothing. */
+export default function AiToolIcon({ id }: { id: string }) {
   if (id === "openai") return <PathIcon d={OPENAI_PATH} />;
   if (id === "grok") return <PathIcon d={GROK_PATH} />;
-  const Brand = BRANDS[id];
+  const Brand = Object.prototype.hasOwnProperty.call(BRANDS, id) ? BRANDS[id as AiToolId] : undefined;
   return Brand ? <Brand aria-hidden="true" focusable="false" style={EVENODD} /> : null;
 }

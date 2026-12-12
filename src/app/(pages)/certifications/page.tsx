@@ -3,7 +3,7 @@ import SectionHead from "@/components/about/SectionHead";
 import CertificationGrid from "@/components/certifications/CertificationGrid";
 import ContactCta from "@/components/layout/ContactCta";
 import PageHero from "@/components/ui/PageHero";
-import { getContent } from "@/lib/content";
+import { countLabel, getContent, getSetting } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Certifications — Sajjad Ahmad",
@@ -13,18 +13,14 @@ export const metadata: Metadata = {
 
 /** Full certificate list. Linked from the About page only; intentionally not in the navigation. */
 export default async function CertificationsPage() {
-  const certifications = await getContent("certifications");
+  const [certifications, heroes, certSettings] = await Promise.all([
+    getContent("certifications"),
+    getSetting("heroes"),
+    getSetting("certifications"),
+  ]);
   return (
     <>
-      <PageHero
-        kicker="Index"
-        label="Training"
-        title="Certifications"
-        sup={String(certifications.length).padStart(2, "0")}
-        chips={["Open any certificate", "DigiSkills · Amal · Leeds"]}
-        lead="Programs and courses completed alongside client work, from WordPress and SEO to AI with Python. Open each certificate, or check a DigiSkills ID at digiskills.pk/verify."
-        band={["WordPress & Shopify", "SEO & e-commerce", "AI using Python", "English · CEFR B2"]}
-      />
+      <PageHero {...heroes.certifications} sup={countLabel(certifications.length)} />
       <section className="pgs" id="certifications" aria-labelledby="crh">
         <SectionHead
           eyebrow="Training"
@@ -32,7 +28,7 @@ export default async function CertificationsPage() {
           title={<>Courses &amp;<br /><em>programs.</em></>}
           text="Newest first. DigiSkills certificates open as PDFs; the others link to the issuer’s record or post. The Oxford ELLT certificate is available on request."
         />
-        <CertificationGrid items={certifications} />
+        <CertificationGrid items={certifications} verifyUrl={certSettings.verifyUrl} />
       </section>
       <ContactCta />
     </>

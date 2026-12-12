@@ -195,7 +195,7 @@ export default function HeroPortrait({ src, width, height, thoughts }: HeroPortr
           decoding="async"
           fetchPriority="high"
         />
-        <span className="hxshine"></span>
+        <span className="hxshine" style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` }}></span>
         <div className="hxth">
           <span className="hxth-k">
             Thinking<i></i>

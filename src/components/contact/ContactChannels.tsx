@@ -1,9 +1,9 @@
 import Icon from "@/components/ui/Icon";
-import { CONTACT_CHANNELS } from "@/data/contact";
+import type { ContactChannel } from "@/data/contact";
 import IslamabadClock from "./IslamabadClock";
 
 /** Left column of the contact page: direct channels and the live Islamabad clock. */
-export default function ContactChannels() {
+export default function ContactChannels({ channels, timeZone }: { channels: ContactChannel[]; timeZone: string }) {
   return (
     <aside className="ctl" data-rv="">
       <p className="eyb2">Prefer to write?</p>
@@ -13,7 +13,7 @@ export default function ContactChannels() {
         <em>talk.</em>
       </h2>
       <ul className="chs">
-        {CONTACT_CHANNELS.map((c) => (
+        {channels.map((c) => (
           <li key={c.label}>
             <a href={c.href} {...(c.external ? { target: "_blank", rel: "noopener" } : {})}>
               <span className="ci">
@@ -31,7 +31,7 @@ export default function ContactChannels() {
       <p className="ctnote">
         <span className="lvdot" aria-hidden="true"></span>
         <span>
-          Islamabad now <IslamabadClock /> · Calls 10:00 – 20:00 PKT, Mon – Fri
+          Islamabad now <IslamabadClock timeZone={timeZone} /> · Calls 10:00 – 20:00 PKT, Mon – Fri
         </span>
       </p>
     </aside>

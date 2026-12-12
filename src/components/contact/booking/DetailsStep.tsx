@@ -1,4 +1,4 @@
-import { BUDGETS, PROJECT_TYPES } from "@/data/contact";
+import type { Budget } from "@/data/contact";
 import type { DetailErrors, Details } from "./types";
 
 type DetailsStepProps = {
@@ -8,12 +8,14 @@ type DetailsStepProps = {
   errors: DetailErrors;
   onChange: (field: keyof Details, value: string) => void;
   onToggleProject: (value: string, checked: boolean) => void;
+  projectTypes: string[];
+  budgets: Budget[];
 };
 
 const fld = (bad: string, full = false) => "fld" + (full ? " full" : "") + (bad ? " bad" : "");
 
 /** Step 3: contact details and a short brief. */
-export default function DetailsStep({ hidden, values, projects, errors, onChange, onToggleProject }: DetailsStepProps) {
+export default function DetailsStep({ hidden, values, projects, errors, onChange, onToggleProject, projectTypes, budgets }: DetailsStepProps) {
   return (
     <div className="bkp" data-step="3" hidden={hidden}>
       <div className="fg">
@@ -69,7 +71,7 @@ export default function DetailsStep({ hidden, values, projects, errors, onChange
         <div className="fld full">
           <label>What is it about?</label>
           <div className="opts">
-            {PROJECT_TYPES.map((t) => (
+            {projectTypes.map((t) => (
               <label className="chip" key={t}>
                 <input
                   type="checkbox"
@@ -86,7 +88,7 @@ export default function DetailsStep({ hidden, values, projects, errors, onChange
         <div className="fld full">
           <label htmlFor="bk-budget">Budget (optional)</label>
           <select id="bk-budget" value={values.budget} onChange={(e) => onChange("budget", e.target.value)}>
-            {BUDGETS.map((b) => (
+            {budgets.map((b) => (
               <option key={b.label} value={b.value}>
                 {b.label}
               </option>

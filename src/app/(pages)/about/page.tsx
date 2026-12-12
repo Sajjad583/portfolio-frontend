@@ -9,7 +9,7 @@ import CertificationGrid from "@/components/certifications/CertificationGrid";
 import ContactCta from "@/components/layout/ContactCta";
 import Icon from "@/components/ui/Icon";
 import PageHero from "@/components/ui/PageHero";
-import { getContent } from "@/lib/content";
+import { getContent, getSetting } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About — Sajjad Ahmad",
@@ -17,24 +17,23 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const [stats, principles, skills, experience, awards, certifications] = await Promise.all([
-    getContent("aboutStats"),
-    getContent("principles"),
-    getContent("skills"),
-    getContent("experience"),
-    getContent("awards"),
-    getContent("certifications"),
-  ]);
+  const [stats, principles, skills, experience, awards, certifications, companies, heroes, certSettings] =
+    await Promise.all([
+      getContent("aboutStats"),
+      getContent("principles"),
+      getContent("skills"),
+      getContent("experience"),
+      getContent("awards"),
+      getContent("certifications"),
+      getContent("companies"),
+      getSetting("heroes"),
+      getSetting("certifications"),
+    ]);
+  const companySites = Object.fromEntries(companies.filter((c) => c.site).map((c) => [c.name, c.site]));
+  const companyLogos = Object.fromEntries(companies.filter((c) => c.logo).map((c) => [c.name, c.logo]));
   return (
     <>
-      <PageHero
-        kicker="Index"
-        label="Developer, Islamabad"
-        title="About"
-        chips={["Building since 2022", "WordPress · WooCommerce · Laravel"]}
-        lead="I build WordPress and Laravel systems that stay up and stay secure, for teams around the world."
-        band={["WordPress · WooCommerce", "Laravel & APIs", "Clients worldwide", "Islamabad · GMT+5"]}
-      />
+      <PageHero {...heroes.about} />
       <AboutIntro stats={stats} principles={principles} />
 
       <section className="pgs drk" id="skills" aria-labelledby="skh">
@@ -55,7 +54,7 @@ export default async function AboutPage() {
           title={<>Where I&apos;ve<br /><em>worked.</em></>}
           text="Roles since 2022, newest first. Client projects live on the work page."
         />
-        <Timeline items={experience} />
+        <Timeline items={experience} sites={companySites} logos={companyLogos} />
       </section>
 
       <section className="pgs" id="awards" aria-labelledby="awh">
@@ -76,7 +75,7 @@ export default async function AboutPage() {
           title="Certifications."
           text="Programs and courses from Amal Academy, the University of Leeds and the DigiSkills Training Program, plus an Oxford ELLT English result. Open any certificate, or check a DigiSkills ID at digiskills.pk/verify."
         />
-        <CertificationGrid items={certifications.slice(0, 3)} />
+        <CertificationGrid items={certifications.slice(0, 3)} verifyUrl={certSettings.verifyUrl} />
         <div className="wkmore crm" data-rv="">
           <p>{`${certifications.length} certificates in all, from DigiSkills, Amal Academy, the University of Leeds and Oxford ELLT.`}</p>
           <Link className="btn p" href="/certifications">

@@ -1,16 +1,4 @@
-import {
-  RESUME_AWARDS,
-  RESUME_CERTS,
-  RESUME_CERT_VERIFY,
-  RESUME_EDUCATION,
-  RESUME_EXPERIENCE,
-  RESUME_FOOTER,
-  RESUME_HEADER,
-  RESUME_LANGUAGES,
-  RESUME_PROFILE,
-  RESUME_SKILLS,
-  RESUME_STATS,
-} from "@/data/resume";
+import { getContent, getSetting } from "@/lib/content";
 import AwardItem from "./AwardItem";
 import BrandMark from "./BrandMark";
 import CertItem from "./CertItem";
@@ -23,14 +11,30 @@ import SectionHeading from "./SectionHeading";
 import SkillRow from "./SkillRow";
 
 /** The résumé sheet (article.rcv), styled by src/styles/resume.css. */
-export default function ResumeDocument() {
+export default async function ResumeDocument() {
+  const [resume, RESUME_STATS, RESUME_SKILLS, RESUME_EXPERIENCE, RESUME_AWARDS, RESUME_LANGUAGES, RESUME_CERTS] = await Promise.all([
+    getSetting("resume"),
+    getContent("resumeStats"),
+    getContent("resumeSkills"),
+    getContent("resumeExperience"),
+    getContent("resumeAwards"),
+    getContent("resumeLanguages"),
+    getContent("resumeCerts"),
+  ]);
+  const {
+    header: RESUME_HEADER,
+    profile: RESUME_PROFILE,
+    education: RESUME_EDUCATION,
+    certVerify: RESUME_CERT_VERIFY,
+    footer: RESUME_FOOTER,
+  } = resume;
   return (
     <article className="rcv" aria-label="Résumé of Sajjad Ahmad">
       <i className="cvcm tl"></i>
       <i className="cvcm tr"></i>
       <i className="cvcm bl"></i>
       <i className="cvcm br"></i>
-      <ResumeHeader />
+      <ResumeHeader header={RESUME_HEADER} />
       <div className="cvbody">
         <div className="cvrw cvpro">
           <div>

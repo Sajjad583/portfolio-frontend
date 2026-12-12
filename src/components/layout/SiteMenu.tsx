@@ -2,15 +2,22 @@
 
 import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import Link from "next/link";
-import { MENU_ROWS } from "@/data/navigation";
+import type { MenuRow, SocialLink } from "@/data/navigation";
 import { closeMenu, useMenuOpen } from "@/components/runtime/menu-store";
 import Icon from "@/components/ui/Icon";
 import { SaMark } from "./ShellIcons";
 import SmartLink from "./SmartLink";
 import SocialLinks from "./SocialLinks";
 
+type SiteMenuProps = {
+  /** Menu rows (built on the server by `menuRows(site)`). */
+  rows: MenuRow[];
+  /** Top-bar ".mns" icon links. */
+  social: SocialLink[];
+};
+
 /** Full-screen menu (#mnu). Opened by the header ".mbtn"; Escape / close button / any link closes it. */
-export default function SiteMenu() {
+export default function SiteMenu({ rows, social }: SiteMenuProps) {
   const open = useMenuOpen();
   const ref = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -66,7 +73,7 @@ export default function SiteMenu() {
           <span>Portfolio</span>
         </Link>
         <div className="mns">
-          <SocialLinks />
+          <SocialLinks links={social} />
         </div>
         <button ref={closeBtn} className="mnx" type="button" aria-label="Close menu" onClick={() => closeMenu()}>
           <i></i>
@@ -74,7 +81,7 @@ export default function SiteMenu() {
         </button>
       </div>
       <ol className="mnr">
-        {MENU_ROWS.map((row, i) => (
+        {rows.map((row, i) => (
           <li key={row.href} className={`mr ${row.side}`} style={{ "--i": i } as CSSProperties}>
             <SmartLink className="mw" href={row.href}>
               <span>{row.label}</span>

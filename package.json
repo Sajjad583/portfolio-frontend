@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "snapshot": "node --env-file-if-exists=.env.local --env-file-if-exists=.env scripts/snapshot-content.mjs",
+    "prebuild": "node --env-file-if-exists=.env.local --env-file-if-exists=.env scripts/snapshot-content.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

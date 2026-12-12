@@ -1,16 +1,16 @@
-/* Site-wide facts used by the header, menu, footer and CTA. */
+/* Site structure for the shell. The site-wide facts (SiteInfo) come from the "site" setting: getSetting("site"). */
 
-export const SITE = {
-  name: "Sajjad Ahmad",
-  role: "WordPress & Laravel developer",
-  city: "Islamabad, PK",
-  timeZone: "Asia/Karachi",
-  email: "sajjadahmadwaseer@gmail.com",
-  phone: "+92 343 5252754",
-  whatsapp: "https://wa.me/923435252754",
-  linkedin: "https://www.linkedin.com/in/sajjad-ahmad754",
-  resumePdf: "/Sajjad_Ahmad_Resume.pdf",
-} as const;
+export type SiteInfo = {
+  name: string;
+  role: string;
+  city: string;
+  timeZone: string;
+  email: string;
+  phone: string;
+  whatsapp: string;
+  linkedin: string;
+  resumePdf: string;
+};
 
 export type NavItem = { href: string; label: string; num: string };
 

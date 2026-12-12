@@ -4,7 +4,7 @@ import PageHero from "@/components/ui/PageHero";
 import Icon from "@/components/ui/Icon";
 import ContactCta from "@/components/layout/ContactCta";
 import WorkBrowser from "@/components/work/WorkBrowser";
-import { getContent } from "@/lib/content";
+import { countLabel, getContent, getSetting } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Work — Sajjad Ahmad",
@@ -12,18 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default async function WorkPage() {
-  const projects = await getContent("projects");
+  const [projects, heroes] = await Promise.all([getContent("projects"), getSetting("heroes")]);
   return (
     <>
-      <PageHero
-        kicker="Index"
-        label="Selected work"
-        title="Work"
-        sup="16"
-        chips={["Sites that hold up", "Plugins · Migrations · Websites"]}
-        lead="Sixteen projects from 2022 to 2026: WooCommerce plugins on the official marketplace, a magazine migration and websites for clients around the world."
-        band={["WooCommerce plugins", "Platform migration", "Client websites", "2022 — 2025"]}
-      />
+      <PageHero {...heroes.work} sup={countLabel(projects.length)} />
       <section className="pgs drk" aria-label="Projects">
         <WorkBrowser projects={projects} />
         <div className="wkmore" data-rv>

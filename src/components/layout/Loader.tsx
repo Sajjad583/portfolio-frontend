@@ -49,7 +49,7 @@ export default function Loader() {
     const unbind: (() => void)[] = [];
 
     /* Every image on the page, plus images only used from CSS (e.g. the portrait mask). */
-    const CSS_IMAGES = ["/images/sajjad-portrait.png"];
+    const CSS_IMAGES = [...document.querySelectorAll<HTMLImageElement>(".hxpic")].map((i) => i.currentSrc || i.src);
     const ready = (img: HTMLImageElement) =>
       (img.complete ? Promise.resolve() : new Promise<void>((res) => {
         const f = () => {

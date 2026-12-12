@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { BOOKING, MEETING_FORMATS, MEETING_TYPES, PROJECT_TYPES, type MeetingType } from "@/data/contact";
+import { BOOKING_ENDPOINT, type BookingSettings, type Budget, type MeetingType } from "@/data/contact";
 import BookingDone from "./BookingDone";
 import BookingFooter from "./BookingFooter";
 import BookingProgress from "./BookingProgress";
@@ -23,17 +23,30 @@ type LenisLike = { scrollTo?: (target: Element, opts: { offset: number }) => voi
 
 const EMPTY_DETAILS: Details = { name: "", email: "", company: "", site: "", budget: "", msg: "" };
 
+/** Content of the scheduler, read from the backend by the contact page. */
+export type BookingSchedulerProps = {
+  /** The "contact" setting's booking values (the POST endpoint is added here from BOOKING_ENDPOINT). */
+  booking: BookingSettings;
+  /** Progress labels ("Meeting", "Date & time", …). */
+  steps: string[];
+  meetingTypes: MeetingType[];
+  meetingFormats: string[];
+  projectTypes: string[];
+  budgets: Budget[];
+};
+
 /** Four-step meeting scheduler (meeting → date & time → details → confirm), ported from assets/pages.js. */
-export default function BookingScheduler() {
+export default function BookingScheduler({ booking, steps, meetingTypes, meetingFormats, projectTypes, budgets }: BookingSchedulerProps) {
+  const BOOKING = { ...booking, endpoint: BOOKING_ENDPOINT };
   const hydrated = useHydrated();
   const bkRef = useRef<HTMLDivElement>(null);
   const tweens = useRef<gsap.core.Tween[]>([]);
 
   /* booking state (same fields as the original `st` object) */
   const [step, setStep] = useState<Step>(1);
-  const [type, setType] = useState(MEETING_TYPES[0].name);
-  const [dur, setDur] = useState(MEETING_TYPES[0].minutes);
-  const [format, setFormat] = useState<string>(MEETING_FORMATS[0]);
+  const [type, setType] = useState(meetingTypes[0].name);
+  const [dur, setDur] = useState(meetingTypes[0].minutes);
+  const [format, setFormat] = useState<string>(meetingFormats[0]);
   const [date, setDate] = useState<string | null>(null);
   const [time, setTime] = useState<string | null>(null);
 
@@ -42,12 +55,12 @@ export default function BookingScheduler() {
   const [today, setToday] = useState<YMD>(PRERENDER_DAY);
   const [view, setView] = useState({ y: PRERENDER_DAY.y, m: PRERENDER_DAY.m });
   useEffect(() => {
-    const t = pktNow();
+    const t = pktNow(booking);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time client-only initialisation
     setToday(t);
     setView({ y: t.y, m: t.m });
-  }, []);
-  const [calDur, setCalDur] = useState(MEETING_TYPES[0].minutes);
+  }, [booking]);
+  const [calDur, setCalDur] = useState(meetingTypes[0].minutes);
 
   /* step 3 */
   const [details, setDetails] = useState<Details>(EMPTY_DETAILS);
@@ -127,7 +140,7 @@ export default function BookingScheduler() {
   const onToggleProject = (value: string, checked: boolean) =>
     setProjects((list) => (checked ? [...list, value] : list.filter((v) => v !== value)));
   /** Checked project types, in the order they appear on the page. */
-  const projectList = PROJECT_TYPES.filter((t) => projects.includes(t));
+  const projectList = projectTypes.filter((t) => projects.includes(t));
 
   /* step 4: review rows */
   const tzLabel = (userTZ ?? "").replace(/_/g, " ");
@@ -265,9 +278,17 @@ export default function BookingScheduler() {
           Mon – Fri
         </p>
       </div>
-      <BookingProgress step={step} />
+      <BookingProgress step={step} steps={steps} />
 
-      <MeetingStep hidden={step !== 1} type={type} format={format} onType={onType} onFormat={setFormat} />
+      <MeetingStep
+        hidden={step !== 1}
+        type={type}
+        format={format}
+        onType={onType}
+        onFormat={setFormat}
+        meetingTypes={meetingTypes}
+        meetingFormats={meetingFormats}
+      />
 
       <CalendarStep
         hidden={step !== 2}
@@ -282,6 +303,7 @@ export default function BookingScheduler() {
         onNext={onNext}
         onPickDay={onPickDay}
         onPickTime={setTime}
+        hours={booking}
       />
 
       <DetailsStep
@@ -291,6 +313,8 @@ export default function BookingScheduler() {
         errors={errors}
         onChange={onChange}
         onToggleProject={onToggleProject}
+        projectTypes={projectTypes}
+        budgets={budgets}
       />
 
       <ReviewStep hidden={step !== 4} rows={rows} onEdit={show} />

@@ -1,11 +1,10 @@
-import { BOOKING_STEPS } from "@/data/contact";
 import type { Step } from "./types";
 
 /** "01 Meeting · 02 Date & time · …" progress list. */
-export default function BookingProgress({ step }: { step: Step }) {
+export default function BookingProgress({ step, steps }: { step: Step; steps: string[] }) {
   return (
     <ol className="bks" aria-label="Booking steps">
-      {BOOKING_STEPS.map((label, i) => {
+      {steps.map((label, i) => {
         const cls = [i + 1 === step ? "on" : "", typeof step === "number" && i + 1 < step ? "done" : ""]
           .filter(Boolean)
           .join(" ");

@@ -1,10 +1,10 @@
-import { RESUME_HEADER as H } from "@/data/resume";
+import type { ResumeHeaderInfo } from "@/data/resume";
 import BrandMark from "./BrandMark";
 import ResumeStamp from "./ResumeStamp";
 import { CvLinkedInIcon, CvMailIcon, CvPhoneIcon } from "./CvIcons";
 
 /** Letterhead of the résumé: brand, document label, name, stamp, role and contact line. */
-export default function ResumeHeader() {
+export default function ResumeHeader({ header: H }: { header: ResumeHeaderInfo }) {
   return (
     <header className="cvhd">
       <div className="cvtop">

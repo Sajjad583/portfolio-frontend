@@ -7,7 +7,7 @@ import SectionIntro from "@/components/services/SectionIntro";
 import ProcessSteps from "@/components/services/ProcessSteps";
 import EngagementCards from "@/components/services/EngagementCards";
 import FaqAccordion from "@/components/services/FaqAccordion";
-import { getContent } from "@/lib/content";
+import { countLabel, getContent, getSetting } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Services — Sajjad Ahmad",
@@ -16,24 +16,17 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const [services, processSteps, engagements, faqs, projects] = await Promise.all([
+  const [services, processSteps, engagements, faqs, projects, heroes] = await Promise.all([
     getContent("services"),
     getContent("processSteps"),
     getContent("engagements"),
     getContent("serviceFaqs"),
     getContent("projects"),
+    getSetting("heroes"),
   ]);
   return (
     <>
-      <PageHero
-        kicker="Index"
-        label="What I'm hired for"
-        title="Services"
-        sup="07"
-        chips={["Built to be edited", "Plugins · WooCommerce · APIs"]}
-        lead="Most work lands in one of seven areas. Each one ends with something your team can run without me."
-        band={["WordPress builds", "Plugins & WooCommerce", "Migrations", "Security & Laravel"]}
-      />
+      <PageHero {...heroes.services} sup={countLabel(services.length)} />
       <ServiceStack>
         {services.map((s, i) => (
           <ServiceCard key={s.id} service={s} index={i} projects={projects} />
