@@ -3,6 +3,8 @@
    steps) and heroes.contact. */
 import type { IconName } from "@/components/ui/Icon";
 
+import { apiBase } from "@/lib/api-base";
+
 export type ContactChannel = {
   icon: IconName;
   label: string;
@@ -42,6 +44,5 @@ export type BookingHours = Pick<BookingSettings, "tzOffset" | "open" | "close" |
  * to the form as a prop. Empty only when neither is set; then (or if the POST fails) the visitor's email app is used.
  */
 export function bookingEndpoint(): string {
-  const base = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || "";
-  return base ? base.replace(/\/+$/, "") + "/api/contact" : "";
+  return apiBase() + "/api/contact";
 }

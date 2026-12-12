@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import snapshot from "@/data/content-snapshot.json";
+import { apiBase } from "@/lib/api-base";
 import type { Award, Principle, SkillGroup, Stat } from "@/data/about";
 import type { Certification } from "@/data/certifications";
 import type { ExperienceItem } from "@/data/experience";
@@ -141,26 +142,25 @@ export async function getContent<K extends ContentKey>(key: K): Promise<ContentM
   "use cache";
   cacheTag(`content:${key}`);
 
-  const base = process.env.API_URL;
-  if (base) {
-    try {
-      const res = await fetch(`${base.replace(/\/+$/, "")}/api/content/${key}`, {
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { items?: unknown };
-        if (Array.isArray(data.items)) {
-          cacheLife("max");
-          return data.items as ContentMap[K][];
-        }
+  try {
+    const res = await fetch(`${apiBase()}/api/content/${key}`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { items?: unknown };
+      if (Array.isArray(data.items)) {
+        /* With REVALIDATE_SECRET the admin refreshes pages on save, so keep the copy long. Without it, check the API
+           every minute in the background so admin edits still show up quickly (the old copy is served meanwhile). */
+        if (process.env.REVALIDATE_SECRET) cacheLife("max");
+        else cacheLife({ stale: 60, revalidate: 60, expire: 31536000 });
+        return data.items as ContentMap[K][];
       }
-    } catch {
-      /* fall through to the snapshot */
     }
+  } catch {
+    /* fall through to the snapshot */
   }
-  if (base) cacheLife("minutes");
-  else cacheLife("max");
+  cacheLife("minutes");
   return SNAPSHOT[key] ?? [];
 }
 

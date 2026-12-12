@@ -7,7 +7,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const FILE = new URL("../src/data/content-snapshot.json", import.meta.url);
-const base = (process.env.API_URL || "").replace(/\/+$/, "");
+/* same default as src/lib/api-base.ts */
+const base = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "https://portfolio-backend-five-kappa.vercel.app").replace(/\/+$/, "");
 const current = JSON.parse(readFileSync(FILE, "utf8"));
 
 if (!base) {
