@@ -37,9 +37,11 @@ export type BookingSettings = {
 export type BookingHours = Pick<BookingSettings, "tzOffset" | "open" | "close" | "aheadDays" | "leadHours">;
 
 /**
- * POST endpoint for requests, built from NEXT_PUBLIC_API_URL (inlined at build). Empty: no network call, the email
- * app is used instead (same as the static site). A failed POST (400, 429, network error…) also falls back to email.
+ * POST endpoint for booking requests: the backend's /api/contact, which saves the request and emails it with
+ * Nodemailer. Read on the server (contact page) from NEXT_PUBLIC_API_URL or, if that isn't set, API_URL, and passed
+ * to the form as a prop. Empty only when neither is set; then (or if the POST fails) the visitor's email app is used.
  */
-export const BOOKING_ENDPOINT: string = process.env.NEXT_PUBLIC_API_URL
-  ? process.env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "") + "/api/contact"
-  : "";
+export function bookingEndpoint(): string {
+  const base = process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || "";
+  return base ? base.replace(/\/+$/, "") + "/api/contact" : "";
+}

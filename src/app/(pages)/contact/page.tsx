@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ContactChannels from "@/components/contact/ContactChannels";
 import BookingScheduler from "@/components/contact/booking/BookingScheduler";
+import { bookingEndpoint } from "@/data/contact";
 import PageHero from "@/components/ui/PageHero";
 import { getContent, getSetting } from "@/lib/content";
 
@@ -28,6 +29,7 @@ export default async function ContactPage() {
         <div className="ctg">
           <ContactChannels channels={channels} timeZone={site.timeZone} />
           <BookingScheduler
+            endpoint={bookingEndpoint()}
             booking={contact.booking}
             steps={contact.steps}
             meetingTypes={meetingTypes}

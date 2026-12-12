@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { BOOKING_ENDPOINT, type BookingSettings, type Budget, type MeetingType } from "@/data/contact";
+import { type BookingSettings, type Budget, type MeetingType } from "@/data/contact";
 import BookingDone from "./BookingDone";
 import BookingFooter from "./BookingFooter";
 import BookingProgress from "./BookingProgress";
@@ -25,7 +25,9 @@ const EMPTY_DETAILS: Details = { name: "", email: "", company: "", site: "", bud
 
 /** Content of the scheduler, read from the backend by the contact page. */
 export type BookingSchedulerProps = {
-  /** The "contact" setting's booking values (the POST endpoint is added here from BOOKING_ENDPOINT). */
+  /** Backend POST /api/contact URL (from the server); empty falls back to the visitor's email app. */
+  endpoint: string;
+  /** The "contact" setting's booking values. */
   booking: BookingSettings;
   /** Progress labels ("Meeting", "Date & time", …). */
   steps: string[];
@@ -36,8 +38,10 @@ export type BookingSchedulerProps = {
 };
 
 /** Four-step meeting scheduler (meeting → date & time → details → confirm), ported from assets/pages.js. */
-export default function BookingScheduler({ booking, steps, meetingTypes, meetingFormats, projectTypes, budgets }: BookingSchedulerProps) {
-  const BOOKING = { ...booking, endpoint: BOOKING_ENDPOINT };
+export default function BookingScheduler({
+  endpoint,
+  booking, steps, meetingTypes, meetingFormats, projectTypes, budgets }: BookingSchedulerProps) {
+  const BOOKING = { ...booking, endpoint };
   const hydrated = useHydrated();
   const bkRef = useRef<HTMLDivElement>(null);
   const tweens = useRef<gsap.core.Tween[]>([]);
