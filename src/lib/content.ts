@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
 import snapshot from "@/data/content-snapshot.json";
 import { apiBase } from "@/lib/api-base";
 import type { Award, Principle, SkillGroup, Stat } from "@/data/about";
@@ -133,35 +133,31 @@ const TIMEOUT_MS = 15000;
 /**
  * Items of a content collection from `GET {API_URL}/api/content/:key`.
  *
- * Cached with `"use cache"` and tagged `content:<key>`. A successful answer is kept for a long time (`max`): it only
- * changes when the admin saves, which calls /api/revalidate for that tag and reloads the pages while the backend is up.
- * So once your edits are on the site they stay there even when the backend is off. If the API can't be reached, the
- * snapshot is returned with a short lifetime (`minutes`) so the site retries the API soon after.
+ * Always fetched dynamically (`cache: "no-store"`) so edits saved in the admin dashboard appear on the next page load.
+ * React `cache()` deduplicates identical calls within a single server render. If the API cannot be reached, the
+ * snapshot is used as a last-resort fallback.
  */
-export async function getContent<K extends ContentKey>(key: K): Promise<ContentMap[K][]> {
-  "use cache";
-  cacheTag(`content:${key}`);
-
+const fetchContent = cache(async (key: ContentKey): Promise<ContentMap[ContentKey][]> => {
   try {
     const res = await fetch(`${apiBase()}/api/content/${key}`, {
+      cache: "no-store",
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (res.ok) {
       const data = (await res.json()) as { items?: unknown };
       if (Array.isArray(data.items)) {
-        /* With REVALIDATE_SECRET the admin refreshes pages on save, so keep the copy long. Without it, check the API
-           every minute in the background so admin edits still show up quickly (the old copy is served meanwhile). */
-        if (process.env.REVALIDATE_SECRET) cacheLife("max");
-        else cacheLife({ stale: 60, revalidate: 60, expire: 31536000 });
-        return data.items as ContentMap[K][];
+        return data.items as ContentMap[ContentKey][];
       }
     }
   } catch {
     /* fall through to the snapshot */
   }
-  cacheLife("minutes");
   return SNAPSHOT[key] ?? [];
+});
+
+export async function getContent<K extends ContentKey>(key: K): Promise<ContentMap[K][]> {
+  return (await fetchContent(key)) as ContentMap[K][];
 }
 
 /** One entry of the "settings" collection (site details, page headers, résumé and booking text). */
