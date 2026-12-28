@@ -13,6 +13,7 @@
 .cvcm.tl{left:10px;top:10px}.cvcm.tr{right:10px;top:10px;transform:scaleX(-1)}
 .cvcm.bl{left:10px;bottom:10px;transform:scaleY(-1)}.cvcm.br{right:10px;bottom:10px;transform:scale(-1)}
 .cvcm.tl,.cvcm.tr{filter:invert(1)}
+.cvcm.tl{margin:0;border:0} /* pages.css has an unrelated `.tl` timeline class */
 
 /* header band */
 .cvhd{position:relative;overflow:hidden;background:#0b0b0b;color:#f2f2ee;padding:34px 44px 30px}

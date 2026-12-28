@@ -23,9 +23,14 @@ export default function HomeMotion() {
         cs = getComputedStyle(hn),
         avail = hn.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const need = one
-        ? W.reduce((a, w) => a + w.scrollWidth, 0) * 1.1
+        ? W.reduce((a, w) => a + w.scrollWidth, 0) + 30
         : Math.max(...W.map((w) => w.scrollWidth)) * 1.06;
       hn.style.setProperty("--hxs", Math.min(one ? 320 : 240, (100 * avail) / need).toFixed(2) + "px");
+      const hero = hn.closest<HTMLElement>(".hx");
+      const stage = hero?.querySelector<HTMLElement>(".hxstage");
+      const band = hero?.querySelector<HTMLElement>(".hxband");
+      /* measured after the new size is applied: from the bottom of the stage down to the dark band */
+      if (stage && band) hero?.style.setProperty("--hxnh", band.offsetTop - stage.offsetTop - stage.offsetHeight + "px");
     };
     fit();
     addEventListener("resize", fit);
