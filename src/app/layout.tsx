@@ -22,10 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+export const dynamic = "force-dynamic";
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
-/* Site details and social links come from the content API (`getSetting` / `getContent` are "use cache", so awaiting
-   them here keeps the shell prerendered) and are passed to the client shell components as plain props. */
+/* Site details and social links are fetched dynamically from the content API on each request and passed to the
+   client shell components as plain props. */
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [site, social] = await Promise.all([getSetting("site"), getContent("socialLinks")]);
   return (

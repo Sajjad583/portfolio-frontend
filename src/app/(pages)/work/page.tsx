@@ -20,8 +20,7 @@ export default async function WorkPage() {
         <WorkBrowser projects={projects} />
         <div className="wkmore" data-rv>
           <p>
-            Sixteen live projects, mostly WordPress and WooCommerce, with Shopify and Laravel along the way. Ask if you
-            want to see something close to your project.
+            {`${projects.length} live projects, mostly WordPress and WooCommerce, with Shopify and Laravel along the way. Ask if you want to see something close to your project.`}
           </p>
           <Link className="btn p inv" href="/contact">
             Ask about similar work <Icon name="ur" />
