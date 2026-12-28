@@ -34,7 +34,7 @@ src/
 ```
 
 Icons: `lucide-react` for line icons and `react-icons` for brand logos.
-Animation: `gsap` (with ScrollTrigger) and `lenis` for smooth scrolling. Map: `leaflet`.
+Animation: `gsap` (with ScrollTrigger) and `lenis` for smooth scrolling. Map: Google Maps embed (no API key).
 
 ## Environment
 

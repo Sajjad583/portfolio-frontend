@@ -3,7 +3,7 @@
    PICTURE: real site screenshots in browser frames; title card fallback in each client's colour.
    COLOUR/TYPE: near-black #121410 / bone #ecebe4 / orange #ff5a1f; Archivo condensed 800 + Archivo.
    LAYOUT: full-width bands, 1240px content, index rows then card grid. */
-:root{color-scheme:dark light;--bg:light-dark(#f4f3ee,#121410);--bg2:light-dark(#ebe9e1,#1a1c17);--ink:light-dark(#121410,#ecebe4);--mute:light-dark(#5c5f57,#9a9c92);--line:light-dark(#d6d4ca,#2b2e27);--ac:light-dark(#e2480f,#ff5a1f)}
+:root{color-scheme:light;--bg:light-dark(#f4f3ee,#121410);--bg2:light-dark(#ebe9e1,#1a1c17);--ink:light-dark(#121410,#ecebe4);--mute:light-dark(#5c5f57,#9a9c92);--line:light-dark(#d6d4ca,#2b2e27);--ac:light-dark(#e2480f,#ff5a1f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--font-archivo),system-ui,sans-serif;overflow-x:clip}
@@ -315,7 +315,7 @@ body{padding-bottom:84px}.ft{margin-bottom:-84px;padding-bottom:84px}
 body{padding-bottom:100px}.ft{margin-bottom:-100px;padding-bottom:100px}
 body{padding-bottom:0}.ft{margin-bottom:0;padding-bottom:0}
 /* palette: "Springer" — charcoal #212121, navy #00447C, teal #0B7B9E, warm grey #DDDACE, off-white #F3F3F3 */
-:root{--bg:light-dark(#f3f3f3,#15181b);--bg2:light-dark(#e8e6de,#1d2126);--ink:light-dark(#212121,#ecebe6);--mute:light-dark(#585a5c,#a3a7ab);--line:light-dark(#dddace,#2c3237);--ac:light-dark(#3a3d40,#c9cbcd);--ac2:light-dark(#3a3d40,#c9cbcd)}
+:root{--bg:light-dark(#efeee9,#08090a);--bg2:light-dark(#efeee9,#08090a);--ink:light-dark(#212121,#ecebe6);--mute:light-dark(#585a5c,#a3a7ab);--line:light-dark(#dddace,#2c3237);--ac:light-dark(#3a3d40,#c9cbcd);--ac2:light-dark(#3a3d40,#c9cbcd)}
 .cta{background:#212121}
 .mega em,.rot{color:var(--ac2)}
 .eyb,.awd,.psc{color:var(--ac2)}
@@ -616,17 +616,15 @@ html.ldg{overflow:hidden}
 .ft{--gold:color-mix(in srgb,var(--ink) 45%,transparent)}
 /* footer map */
 .ftmap{position:relative;width:100%;max-width:300px;aspect-ratio:4/3;margin-top:4px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg2);isolation:isolate}
-.ftmap .leaflet-tile-pane{filter:grayscale(1) contrast(.92) brightness(1.04) opacity(.85)}
-.ftmap .leaflet-container,.ftmap.leaflet-container{background:var(--bg2);font:11px var(--font-archivo),sans-serif}
-.ftmap .leaflet-control-attribution{background:color-mix(in srgb,var(--bg2) 80%,transparent)!important;color:var(--mute);font-size:9px;padding:0 6px}
-.ftmap .leaflet-control-attribution a,.ftg>div .ftmap a{display:inline!important;font:inherit!important;text-transform:none!important;letter-spacing:0!important;margin:0!important;color:inherit!important;gap:0!important}.ftg>div .ftmap a::before{display:none!important}
-.ftpin{position:relative}
-.ftpin i,.ftpin::before{position:absolute;inset:0;border-radius:50%}
-.ftpin i{background:var(--ink);box-shadow:0 0 0 3px var(--bg2)}
-.ftpin::before{content:"";background:var(--ink);opacity:.35;animation:ftp 2s ease-out infinite}
+.ftmap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;filter:grayscale(1) contrast(.95)}
+/* custom pointer: its tip sits on the exact centre of the map */
+.ftpin{position:absolute;left:50%;top:50%;z-index:2;width:34px;height:34px;margin:-41px 0 0 -17px;display:grid;place-items:center;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--ink);color:var(--bg);box-shadow:0 6px 14px rgba(0,0,0,.3);pointer-events:none}
+.ftpin svg{width:20px;height:16px;transform:rotate(45deg)}
+.ftmap::after{content:"";position:absolute;left:50%;top:50%;z-index:1;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);opacity:.35;pointer-events:none;animation:ftp 2s ease-out infinite}
 @keyframes ftp{from{transform:scale(1);opacity:.4}to{transform:scale(3.2);opacity:0}}
-.ftml{position:absolute;left:10px;top:10px;z-index:500;padding:6px 10px;border-radius:30px;background:var(--ink);color:var(--bg);font:600 10px/1 var(--font-archivo),sans-serif;letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
-@media (prefers-color-scheme:dark){.ftmap .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.85) contrast(1.1)}}
+@media(prefers-reduced-motion:reduce){.ftmap::after{animation:none}}
+.ftml,.ftg>div .ftmap a.ftml{position:absolute;left:10px;top:10px;z-index:3;margin:0;padding:6px 10px;border-radius:30px;background:var(--ink);color:var(--bg);font:600 10px/1 var(--font-archivo),sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.ftg>div .ftmap a.ftml{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;top:6px;left:6px;height:39px;min-width:150px;padding:0 14px;border-radius:8px;text-decoration:none!important;background-image:none}.ftg>div .ftmap a.ftml::before,.ftg>div .ftmap a.ftml::after{display:none}
 .lu{flex:none;display:block}
 .spl{display:inline-flex;align-items:center;gap:8px}.spl .lu{transition:transform .3s}.sp.on:hover .spl .lu{transform:translateX(4px)}
 .spa .lu{width:15px;height:15px}
@@ -759,7 +757,7 @@ header.top.nb.hide{transform:translateY(-110%)}
 .nbw{transition:background-color .45s,max-width .6s cubic-bezier(.76,0,.24,1),margin .6s cubic-bezier(.76,0,.24,1),padding .6s cubic-bezier(.76,0,.24,1),border-radius .6s,box-shadow .45s;max-width:100%;margin:0 auto;border-radius:0}
 .nbt,.nbc{transition:opacity .3s}
 header.top.nb.solid{mix-blend-mode:normal}
-.nb.solid .nbw{max-width:min(1040px,calc(100% - 24px));margin-top:12px;padding:8px 8px 8px 22px;border-radius:999px;background:rgba(8,9,10,.78);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 10px 40px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.08)}
+.nb.solid .nbw{max-width:min(1040px,calc(100% - 24px));margin-top:12px;padding:8px 8px 8px 22px;border-radius:999px;background:#08090a;box-shadow:0 10px 40px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.08)}
 .nb.solid .nbt,.nb.solid .nbc{opacity:0;width:0;padding:0;border:0;overflow:hidden;white-space:nowrap}
 .nb.solid .logo{gap:0}
 .nb.solid .mbtn{height:38px}
@@ -850,3 +848,24 @@ img::selection,svg::selection,video::selection{background:transparent}
 @media(max-width:700px){.hxai{position:static;order:2;width:auto;transform:none;padding:24px 14px 14px;margin-top:4px}.hxai ul{grid-template-columns:repeat(7,1fr);gap:6px}.hxai li{padding:10px 0 7px}.hxai li svg{width:18px;height:18px}.hxai li span{font-size:7px;letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){.hxai li{transition:none}}
 @media(min-width:861px){.hx .hxd{top:max(118px,24%)}}
+/* portrait sized by the room under the header as well as by screen width, so the head is never cut off on short screens */
+@media(min-width:701px){.hxdev.hxpd{--hxpw:min(38vw,620px);height:min(calc(100% - 80px + var(--hxs,13vw)*1.02),calc(var(--hxpw)*1120/895));width:auto;aspect-ratio:895/1120}}
+@media(min-width:701px) and (max-width:1100px){.hxdev.hxpd{--hxpw:min(42vw,480px)}}
+/* short screens (most laptops once the browser bars are counted): tighter band, intro and toolkit so nothing collides */
+@media(min-width:701px) and (max-height:780px){.hxband{padding-top:12px}.hxband .hacts{padding-bottom:12px}.hxband .hxb li{padding-top:11px;padding-bottom:11px}.hx .hxai{width:clamp(210px,17vw,240px);padding:20px 12px 10px;bottom:8px}.hxai-t{display:none}.hxai-k{margin-bottom:10px}.hxai ul{gap:7px 6px}.hxai li{padding:8px 0 6px;gap:4px}.hxai li svg{width:17px;height:17px}.hxai li span{font-size:7.5px;letter-spacing:.02em}}
+@media(min-width:861px) and (max-height:780px){.hx .hxd{top:92px;max-width:28ch;font-size:14px;line-height:1.4}}
+/* upright tablets: text in the top corners, a larger portrait below it */
+@media(min-width:701px) and (max-width:1100px) and (orientation:portrait){.hxdev.hxpd{--hxpw:min(66vw,700px)}.hxl{top:104px}.hx .hxd{top:104px;bottom:auto}}
+/* phones: role, intro, then the portrait on the name, so both are on the first screen; the toolkit follows the hero band */
+@media(max-width:700px){.hx .hxstage{display:contents}.hxl{order:1;padding:84px var(--gx,max(5vw,16px)) 0}.hx .hxd{order:2;margin:14px 0 0;padding:0 var(--gx,max(5vw,16px))}.hxsm{display:none}.hxdev.hxpd{order:3;align-self:center;width:min(86%,48svh);margin:12px auto 0;bottom:auto}.hx .hxn{order:4}.hxband{order:5}.hx .hxai{order:6;margin:20px var(--gx,max(5vw,16px))}}
+/* labels and thought bubble stay clear of the head and of each other */
+@media(min-width:1101px){.hxcp{left:58%}}
+@media(min-width:701px) and (orientation:landscape){.hxth{top:18%}}
+@media(min-width:861px) and (max-width:1100px) and (orientation:landscape){.hxcp{left:var(--gx,max(5vw,16px));top:92px}.hxl{top:max(178px,38%)}}
+/* the figure melts softly into the background at its lower edge */
+.hxpd .hxpic{-webkit-mask-image:linear-gradient(#000 68%,rgba(0,0,0,.93) 76%,rgba(0,0,0,.76) 84%,rgba(0,0,0,.5) 91%,rgba(0,0,0,.2) 97%,transparent);mask-image:linear-gradient(#000 68%,rgba(0,0,0,.93) 76%,rgba(0,0,0,.76) 84%,rgba(0,0,0,.5) 91%,rgba(0,0,0,.2) 97%,transparent);filter:none}
+/* the figure stands on the dark band and the name runs across its faded lower part, in front of it.
+   --hxnh (height of the name row) is set in HomeMotion. */
+@media(min-width:701px){.hxdev.hxpd{bottom:calc(var(--hxnh,0px)*-1);height:min(calc(100% - 80px + var(--hxnh,0px)),calc(var(--hxpw)*1120/895))}}
+.hx .hxn{z-index:3;pointer-events:none;justify-content:center;column-gap:.24em;-webkit-text-stroke:.022em #efeee9;paint-order:stroke fill;margin-bottom:-.15em}
+@media(max-width:700px){.hx .hxn{align-items:center;margin-top:calc(var(--hxs,24vw)*-.62)}.hx .hxn .hxw:last-child{align-self:center}}
